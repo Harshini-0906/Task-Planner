@@ -1,0 +1,340 @@
+{
+  "name": "Smart Task Planner-Task creation",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1jpYmfEojrqkOx7WiDMiixKdQlRoehoBOZavb9Yw4DTM",
+          "mode": "list",
+          "cachedResultName": "Smart Task Planner",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jpYmfEojrqkOx7WiDMiixKdQlRoehoBOZavb9Yw4DTM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1516989104,
+          "mode": "list",
+          "cachedResultName": "Smart Task Planner",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jpYmfEojrqkOx7WiDMiixKdQlRoehoBOZavb9Yw4DTM/edit#gid=1516989104"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Task Name": "={{ $json.task_name }}",
+            "Description": "={{ $json.description }}",
+            "Deadline": "={{ $json.deadline }}",
+            "Priority": "={{ $json.priority }}",
+            "Category": "={{ $json.category }}",
+            "Status": "={{ $json.status }}",
+            "Created At": "={{ $json.created_at }}",
+            "Task ID": "={{ $execution.id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Task ID",
+              "displayName": "Task ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Task Name",
+              "displayName": "Task Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Deadline",
+              "displayName": "Deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Completed At",
+              "displayName": "Completed At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        304,
+        -64
+      ],
+      "id": "a153a349-f79b-452c-abd2-a4f9ec30bfcb",
+      "name": "Save Task to google sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SGl7Uw0UB0vEmVN0",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Smart Task Planner",
+        "formDescription": "Enter your task details",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Task Name"
+            },
+            {
+              "fieldLabel": "Description",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "Deadline",
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "Priority",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "High"
+                  },
+                  {
+                    "option": "Medium"
+                  },
+                  {
+                    "option": "Low"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Category",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Academic"
+                  },
+                  {
+                    "option": "Personal"
+                  },
+                  {
+                    "option": "Financial"
+                  },
+                  {
+                    "option": "Work"
+                  },
+                  {
+                    "option": "Others"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -240,
+        -64
+      ],
+      "id": "8662fc3d-48cd-4607-8879-2bd1c4b09227",
+      "name": "Task Submission Form",
+      "webhookId": "26f8b663-bece-45e3-8896-f657cf75c893"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9ee6ad31-0f94-428b-9542-5470bc30c845",
+              "name": "=task_name",
+              "value": "={{ $json['Task Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "0f547a47-bd05-4239-ba83-c560730ce3d5",
+              "name": "=description",
+              "value": "={{ $json.Description }}",
+              "type": "string"
+            },
+            {
+              "id": "41265687-e0f1-4200-86cc-1808f47ce82e",
+              "name": "=deadline",
+              "value": "={{ $json.Deadline }}",
+              "type": "string"
+            },
+            {
+              "id": "d8cfc98a-7d91-4b76-acd6-c7ab8b499fbd",
+              "name": "=priority",
+              "value": "={{ $json.Priority }}",
+              "type": "string"
+            },
+            {
+              "id": "a7b94bb1-722d-4ef1-bc06-ea1a62fca8b9",
+              "name": "=category",
+              "value": "={{ $json.Category }}",
+              "type": "string"
+            },
+            {
+              "id": "d20bee7a-fe09-4b32-93cf-2b752fa5c9de",
+              "name": "status",
+              "value": "Pending",
+              "type": "string"
+            },
+            {
+              "id": "8bc863ac-fe3e-431b-aca4-bc7f1b2066a2",
+              "name": "=created_at",
+              "value": "={{ $now }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        32,
+        -64
+      ],
+      "id": "74746cd5-19dc-458b-851b-439ab71bf0c3",
+      "name": "Format Task Details"
+    },
+    {
+      "parameters": {
+        "sendTo": "it274017@saranathan.ac.in",
+        "subject": "New Task Created Successfully!!",
+        "message": "=Hello,  Your new task has been successfully added to your Smart Task Planner. <br>\nTASK DETAILS  <br>\nTask ID: {{ $json['Task ID'] }}<br>\nTask Name: {{ $json['Task Name'] }}<br>\nDeadline: {{ $json.Deadline }}<br>\nPriority: {{ $json.Priority }}<br>\nStatus: Pending  <br>\nIMPORTANT: Please save your Task ID.<br>\nYou will need it whenever you want to update your task status. <br>\nRegards, Smart Task Planner",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        -64
+      ],
+      "id": "be0f2f97-3c2f-4d83-9dc0-ed7332251b42",
+      "name": "Send Task Confirmation Email",
+      "webhookId": "6a3a1056-f3b0-4da6-8997-632124101672",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "91zlfWYqMNdMa9ix",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Save Task to google sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Task Confirmation Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task Submission Form": {
+      "main": [
+        [
+          {
+            "node": "Format Task Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Task Details": {
+      "main": [
+        [
+          {
+            "node": "Save Task to google sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "052b4e7c-d837-4174-b44c-fdcf0ea5daa1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b8340ab1924729b7ea3c0e733d8362fc19d86fb9fcbc1fc7fed6e44b76dc04e"
+  },
+  "nodeGroups": [],
+  "id": "Az5O05kd3z25cjAh",
+  "tags": []
+}

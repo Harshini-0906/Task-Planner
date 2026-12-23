@@ -1,0 +1,193 @@
+{
+  "name": "Smart Task Planner-Deadline Remainder & Daily Summary",
+  "nodes": [
+    {
+      "parameters": {
+        "sendTo": "it274017@saranathan.ac.in",
+        "subject": "={{ 'Task Reminder: ' + $json.reminder_type }}",
+        "message": "= Hello!  This is an automated reminder from your Smart Task Planner. <br>\nTask: {{ $json.task_name }} <br>\nDescription: {{ $json.description }} <br>\nDeadline: {{ $json.deadline }} <br>\nPriority: {{ $json.priority }} <br>\nCurrent Status: {{ $json.status }}  <br>\nReminder: {{ $json.reminder_type }}  <br>\nPlease make sure to complete this task on time.  <br>\nRegards, Smart Task Planner",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        -96
+      ],
+      "id": "41e91a59-5c33-4846-9d1a-5abac21b92ed",
+      "name": "Send Deadline Remainder",
+      "webhookId": "1c530a8b-28ff-4b93-9f5f-844b0457b143",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "91zlfWYqMNdMa9ix",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -320,
+        -96
+      ],
+      "id": "4fb7a909-857c-486f-a6fc-68118afc87f0",
+      "name": "Daily Automation Scheduler"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1jpYmfEojrqkOx7WiDMiixKdQlRoehoBOZavb9Yw4DTM",
+          "mode": "list",
+          "cachedResultName": "Smart Task Planner",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jpYmfEojrqkOx7WiDMiixKdQlRoehoBOZavb9Yw4DTM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1516989104,
+          "mode": "list",
+          "cachedResultName": "Smart Task Planner",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jpYmfEojrqkOx7WiDMiixKdQlRoehoBOZavb9Yw4DTM/edit#gid=1516989104"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -48,
+        -96
+      ],
+      "id": "cd598047-d774-4c84-b09d-52f6ed4c36ae",
+      "name": "Retrieve All Tasks",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SGl7Uw0UB0vEmVN0",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const tasks = $input.all();\n\n\n\nconst today = new Date().toLocaleDateString('en-CA', {\n\n  timeZone: 'Asia/Kolkata'\n\n});\n\n\n\nfunction addDays(date, days) {\n\n  const d = new Date(date + 'T00:00:00Z');\n\n  d.setUTCDate(d.getUTCDate() + days);\n\n  return d.toISOString().slice(0, 10);\n\n}\n\n\n\nconst tomorrow = addDays(today, 1);\n\n\n\nconst reminders = [];\n\n\n\nfor (const item of tasks) {\n\n  const task = item.json;\n\n\n\n  // Support both title-case and lowercase sheet headers\n\n  const getValue = (name) => {\n\n    const key = Object.keys(task).find(\n\n      k => k.toLowerCase().replace(/[\\s_]/g, '') ===\n\n           name.toLowerCase().replace(/[\\s_]/g, '')\n\n    );\n\n    return key ? task[key] : '';\n\n  };\n\n\n\n  const status = String(getValue('Status')).toLowerCase().trim();\n\n  const deadlineValue = getValue('Deadline');\n\n\n\n  if (!deadlineValue || status === 'completed') continue;\n\n\n\n  const deadline = String(deadlineValue).slice(0, 10);\n\n\n\n  let reminderType = '';\n\n\n\n  if (deadline < today) {\n\n    reminderType = 'OVERDUE';\n\n  } else if (deadline === today) {\n\n    reminderType = 'DUE TODAY';\n\n  } else if (deadline === tomorrow) {\n\n    reminderType = 'DUE TOMORROW';\n\n  }\n\n\n\n  if (reminderType) {\n\n    reminders.push({\n\n      json: {\n\n        task_name: getValue('Task Name'),\n\n        description: getValue('Description'),\n\n        deadline: deadline,\n\n        priority: getValue('Priority'),\n\n        status: getValue('Status'),\n\n        reminder_type: reminderType\n\n      }\n\n    });\n\n  }\n\n}\n\n\n\nreturn reminders;\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        -96
+      ],
+      "id": "2bb8eb7f-a9af-43cc-b59f-719e69106514",
+      "name": "Check Task Deadlines"
+    },
+    {
+      "parameters": {
+        "jsCode": "\n\nconst tasks = $input.all().map(item => item.json);\n\nconst summary = {\n  total: tasks.length,\n  pending: 0,\n  inProgress: 0,\n  completed: 0,\n  overdue: 0\n};\n\nconst today = new Date().toLocaleDateString('en-CA', {\n  timeZone: 'Asia/Kolkata'\n});\n\nfor (const task of tasks) {\n  const get = (name) => {\n    const key = Object.keys(task).find(\n      k => k.toLowerCase().replace(/[\\s_]/g, '') ===\n           name.toLowerCase().replace(/[\\s_]/g, '')\n    );\n    return key ? task[key] : '';\n  };\n\n  const status = String(get('Status')).toLowerCase().trim();\n  const deadline = String(get('Deadline')).slice(0, 10);\n\n  if (status === 'completed') {\n    summary.completed++;\n  } else if (status === 'in progress') {\n    summary.inProgress++;\n  } else {\n    summary.pending++;\n  }\n\n  if (status !== 'completed' && deadline && deadline < today) {\n    summary.overdue++;\n  }\n}\n\nreturn [{ json: summary }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        144
+      ],
+      "id": "c90abc86-a273-4707-acf3-2f9b902ae22c",
+      "name": "Generate Daily Task Summary"
+    },
+    {
+      "parameters": {
+        "sendTo": "it274017@saranathan.ac.in",
+        "subject": "Your daily Task summary",
+        "message": "=Hello,  Here is your daily task summary. <br>\n======================================\n          DAILY TASK REPORT <br>\n======================================<br>\nTotal Tasks: {{ $json.total }} <br>\nPending Tasks: {{ $json.pending }} <br>\nIn Progress: {{ $json.inProgress }} <br>\nCompleted Tasks: {{ $json.completed }} <br>\nOverdue Tasks: {{ $json.overdue }} <br>\nPlease review your pending tasks and plan your day accordingly.<br>\nRegards, Smart Task Planner",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        144
+      ],
+      "id": "c08c37ce-4796-4b81-b5f9-b69b3a9c230a",
+      "name": "Send Daily Summary Email",
+      "webhookId": "6c1cb284-64d3-4bdc-bb9d-c875baddb118",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "91zlfWYqMNdMa9ix",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily Automation Scheduler": {
+      "main": [
+        [
+          {
+            "node": "Retrieve All Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve All Tasks": {
+      "main": [
+        [
+          {
+            "node": "Check Task Deadlines",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Generate Daily Task Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Task Deadlines": {
+      "main": [
+        [
+          {
+            "node": "Send Deadline Remainder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Daily Task Summary": {
+      "main": [
+        [
+          {
+            "node": "Send Daily Summary Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "adabe53f-7e15-4c73-a684-e942ba2a673a",
+  "meta": {
+    "instanceId": "0b8340ab1924729b7ea3c0e733d8362fc19d86fb9fcbc1fc7fed6e44b76dc04e"
+  },
+  "nodeGroups": [],
+  "id": "tmdwMwRSQDNmeeLE",
+  "tags": []
+}

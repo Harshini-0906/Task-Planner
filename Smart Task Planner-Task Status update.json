@@ -1,0 +1,362 @@
+{
+  "name": "Smart Task Planner-Task Status update",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Update your Task",
+        "formDescription": "Update the status of your tasks",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Task ID"
+            },
+            {
+              "fieldLabel": "New Status",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Pending"
+                  },
+                  {
+                    "option": "In Progress"
+                  },
+                  {
+                    "option": "Completed"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -368,
+        16
+      ],
+      "id": "c38d786a-d486-4178-8217-ca15ed11d067",
+      "name": "Task Status Update Form",
+      "webhookId": "367aa3a4-70bf-4dd0-8973-8ba0c0ba546b"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1jpYmfEojrqkOx7WiDMiixKdQlRoehoBOZavb9Yw4DTM",
+          "mode": "list",
+          "cachedResultName": "Smart Task Planner",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jpYmfEojrqkOx7WiDMiixKdQlRoehoBOZavb9Yw4DTM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1516989104,
+          "mode": "list",
+          "cachedResultName": "Smart Task Planner",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jpYmfEojrqkOx7WiDMiixKdQlRoehoBOZavb9Yw4DTM/edit#gid=1516989104"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Task ID",
+              "lookupValue": "={{ $json[\"Task ID\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        16
+      ],
+      "id": "beeab117-37d8-43a0-9319-6386ec0a1f74",
+      "name": "Search Task by ID",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SGl7Uw0UB0vEmVN0",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9204d842-455a-4c30-ba27-6a77701003ec",
+              "leftValue": "={{ $('Task Status Update Form').item.json['Task ID'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        96,
+        16
+      ],
+      "id": "b1fb59cf-c6e7-44e5-93d3-8d84b59304a1",
+      "name": "Check Task Availability"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1jpYmfEojrqkOx7WiDMiixKdQlRoehoBOZavb9Yw4DTM",
+          "mode": "list",
+          "cachedResultName": "Smart Task Planner",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jpYmfEojrqkOx7WiDMiixKdQlRoehoBOZavb9Yw4DTM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1516989104,
+          "mode": "list",
+          "cachedResultName": "Smart Task Planner",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jpYmfEojrqkOx7WiDMiixKdQlRoehoBOZavb9Yw4DTM/edit#gid=1516989104"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Task ID": "={{ $('Task Status Update Form').item.json['Task ID'] }}",
+            "Status": "={{ $('Task Status Update Form').item.json['New Status'] }}"
+          },
+          "matchingColumns": [
+            "Task ID"
+          ],
+          "schema": [
+            {
+              "id": "Task ID",
+              "displayName": "Task ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Task Name",
+              "displayName": "Task Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Deadline",
+              "displayName": "Deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Completed At",
+              "displayName": "Completed At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        336,
+        -128
+      ],
+      "id": "f531d633-997c-4071-a82b-c4931b5b2f10",
+      "name": "Update Task in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SGl7Uw0UB0vEmVN0",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "it274017@saranathan.ac.in",
+        "subject": "Task Status updated Successfully",
+        "message": "=Your task status has been updated successfully.<br>\nTask ID: {{ $('Task Status Update Form').item.json['Task ID'] }} <br>\nNew Status: {{ $('Task Status Update Form').item.json['New Status'] }} <br> \nYour Smart Task Planner has been updated. <br>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        -128
+      ],
+      "id": "66870e89-094f-4dbf-92d9-07032aa8f033",
+      "name": "Send Update Confirmation Email",
+      "webhookId": "d832f1b6-a43d-49f5-9d57-888c3c171691",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "91zlfWYqMNdMa9ix",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "it274017@saranathan.ac.in",
+        "subject": "Task ID not Found",
+        "message": "We couldn't find the task you entered.  Please check your Task ID and try again.  No task information has been modified.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        176
+      ],
+      "id": "a89e4c81-4d44-4a10-ad8d-5d3fa15c766d",
+      "name": "Send Task Not Found Email",
+      "webhookId": "ad608229-7f63-42e1-b6fa-bf30fa341301",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "91zlfWYqMNdMa9ix",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Task Status Update Form": {
+      "main": [
+        [
+          {
+            "node": "Search Task by ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Task by ID": {
+      "main": [
+        [
+          {
+            "node": "Check Task Availability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Task Availability": {
+      "main": [
+        [
+          {
+            "node": "Update Task in Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Task Not Found Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Task in Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Update Confirmation Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "18df8d33-57cd-4c7f-8ac7-4bcba5e02694",
+  "meta": {
+    "instanceId": "0b8340ab1924729b7ea3c0e733d8362fc19d86fb9fcbc1fc7fed6e44b76dc04e"
+  },
+  "nodeGroups": [],
+  "id": "ddcIFZXljlBFcZIp",
+  "tags": []
+}
